@@ -1,0 +1,29 @@
+name: Build X79 Windows (No AVX2)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-windows-x79:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install latest stable Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build RustingStrata for X79 (x86-64-v2 + SSSE3, No AVX2)
+        shell: pwsh
+        env:
+          RUSTFLAGS: "-C target-cpu=x86-64-v2"
+        run: |
+          if (Test-Path ".cargo/config.toml") { Get-Content ".cargo/config.toml" }
+          rustc --version
+          cargo build --release
+
+      - name: Upload X79 EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: rustingstrata-win-x79-no-avx2
+          path: target/release/rustingstrata.exe
